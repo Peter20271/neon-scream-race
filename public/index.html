@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEON SCREAM RACE</title>
+<style>
+:root{--bg:#070817;--cyan:#00e5ff;--pink:#ff2bd6;--lime:#b6ff00}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#17204a 0,#070817 55%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 4vw;border-bottom:1px solid #29305c}
+.logo{font-weight:1000;letter-spacing:3px;color:var(--cyan);text-shadow:0 0 16px #00e5ff;font-size:clamp(18px,3vw,30px)}
+nav{display:flex;gap:10px;flex-wrap:wrap}button,a.btn{border:1px solid var(--cyan);background:#07172b;color:#fff;padding:11px 16px;border-radius:10px;font-weight:bold;cursor:pointer;text-decoration:none}
+button.primary{background:var(--cyan);color:#001018;box-shadow:0 0 20px #00e5ff66}
+main{max-width:1300px;margin:auto;padding:24px 4vw}.hero{text-align:center;margin:15px 0 25px}.hero h1{font-size:clamp(30px,5vw,58px);margin:5px;color:#fff;text-shadow:0 0 22px #ff2bd6}.hero p{color:#aeb8df}
+.panel{background:#0d1230cc;border:1px solid #303b70;border-radius:18px;padding:18px;box-shadow:0 0 28px #00e5ff12}
+.layout{display:grid;grid-template-columns:1fr 280px;gap:18px}.track{display:flex;flex-direction:column;gap:12px}
+.lane{position:relative;height:66px;background:repeating-linear-gradient(90deg,#161d3c 0 45px,#20294d 45px 90px);border:1px solid #36416e;border-radius:12px;overflow:hidden}
+.lane:after{content:"";position:absolute;right:13px;top:0;height:100%;border-right:4px dashed #fff;opacity:.8}
+.car{position:absolute;left:8px;top:12px;font-size:34px;filter:drop-shadow(0 0 8px var(--c));transition:left .12s linear;white-space:nowrap}
+.driver{position:absolute;left:58px;top:9px;font-size:12px;color:#dbe4ff;text-shadow:0 1px 3px #000}
+.meter{height:5px;background:#29345f;border-radius:9px;margin-top:3px}.meter span{display:block;height:100%;background:var(--lime);border-radius:9px}
+.side h3{margin-top:0;color:var(--cyan)}#qr{background:#fff;padding:10px;width:180px;height:180px;margin:12px auto;border-radius:8px;display:grid;place-items:center}#qr img{max-width:100%}
+.muted{color:#9eabd4;font-size:13px}.big{font-size:32px;font-weight:900;color:var(--lime)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #44517f;background:#080d24;color:#fff;font-size:17px;margin:12px 0}
+#joinView{max-width:440px;margin:7vh auto;text-align:center}#gameView{display:none}.hidden{display:none!important}
+.soundbar{height:12px;background:#273154;border-radius:20px;overflow:hidden;margin:18px 0}.soundbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .08s}
+.mobilecar{font-size:70px;margin:20px}.status{font-weight:bold;color:var(--lime);min-height:24px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{order:-1}.side #qr{width:130px;height:130px}.lane{height:60px}}
+</style>
+</head>
+<body>
+<header><div class="logo">⚡ NEON SCREAM RACE</div><nav><a class="btn" href="/">Экран ведущего</a><a class="btn" href="/?join=1">Участнику</a></nav></header>
+<main id="hostView">
+ <div class="hero"><h1>SCREAM TO WIN</h1><p>Кричи громче — твоя машинка быстрее!</p></div>
+ <div class="layout"><section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>ГОНОЧНАЯ ТРАССА</b><span id="count" class="muted">0 / 30 гонщиков</span></div>
+ <div id="track" class="track" style="margin-top:18px"><p class="muted">Ждём участников. Покажи QR-код справа.</p></div>
+ <div class="actions"><button class="primary" id="start">▶ СТАРТ ГОНКИ</button><button id="reset">↻ НОВАЯ ГОНКА</button></div><p id="gameStatus" class="status">ОЖИДАНИЕ УЧАСТНИКОВ</p></section>
+ <aside class="panel side"><h3>ПОДКЛЮЧАЙСЯ!</h3><div id="qr"><span style="color:#111;font-size:12px">QR загрузится…</span></div><p class="muted" style="text-align:center">Наведи камеру телефона<br>и открой ссылку</p><p style="text-align:center" id="joinUrl" class="muted"></p><hr style="border-color:#29345c"><p class="muted">Участники подключаются по Wi-Fi или мобильному интернету. Для микрофона нужен HTTPS.</p></aside></div>
+</main>
+<main id="joinView" class="panel hidden">
+ <div class="logo">⚡ NEON RACE</div><h1>ВСТУПАЙ В ГОНКУ</h1><p class="muted">Введи имя, разреши микрофон и приготовься кричать!</p>
+ <div id="joinForm"><input id="name" maxlength="18" placeholder="Твоё имя"><button class="primary" id="joinBtn" style="width:100%">ПОДКЛЮЧИТЬСЯ</button></div>
+ <div id="controller" class="hidden"><div class="mobilecar">🏎️</div><div class="status" id="mobileStatus">Ты на старте!</div><div class="soundbar"><span id="soundLevel"></span></div><p class="muted">Проверка микрофона: говори или кричи, чтобы увидеть уровень звука.</p><button id="micBtn" class="primary" style="width:100%">🎤 ВКЛЮЧИТЬ МИКРОФОН</button></div>
+ <p id="error" class="status"></p>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket=io();const params=new URLSearchParams(location.search);const joining=params.has("join");
+const host=document.getElementById("hostView"),join=document.getElementById("joinView");
+if(joining){host.classList.add("hidden");join.classList.remove("hidden")}
+let myId=null, audioCtx=null, analyser=null, stream=null, raf=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(s){
+ if(joining){if(s.game.status==="racing")document.getElementById("mobileStatus").textContent="ГОНКА ИДЁТ! КРИЧИ!";else if(s.game.status==="finished")document.getElementById("mobileStatus").textContent="ФИНИШ!";else document.getElementById("mobileStatus").textContent="Ты на старте!";return}
+ document.getElementById("count").textContent=`${s.players.length} / 30 гонщиков`;
+ document.getElementById("gameStatus").textContent=s.game.status==="lobby"?"ОЖИДАНИЕ УЧАСТНИКОВ":s.game.status==="racing"?"КРИЧИ! КТО БЫСТРЕЕ?":"🏆 ГОНКА ЗАВЕРШЕНА!";
+ const track=document.getElementById("track");
+ if(!s.players.length){track.innerHTML='<p class="muted">Ждём участников. Покажи QR-код справа.</p>';return}
+ track.innerHTML=s.players.map(p=>`<div><div class="lane" style="--c:${p.color}"><div class="car" style="left:calc(8px + ${Math.min(86,p.progress*.86)}%);--c:${p.color}">🏎️</div><div class="driver">${esc(p.name)}</div></div><div class="meter"><span style="width:${p.progress}%;background:${p.color}"></span></div></div>`).join("");
+ if(s.game.winner){const w=s.players.find(p=>p.id===s.game.winner);if(w)document.getElementById("gameStatus").textContent=`🏆 ПОБЕДИТЕЛЬ: ${w.name.toUpperCase()}!`}
+}
+socket.on("state",render);
+document.getElementById("start")?.addEventListener("click",()=>socket.emit("start"));
+document.getElementById("reset")?.addEventListener("click",()=>socket.emit("reset"));
+document.getElementById("joinBtn")?.addEventListener("click",()=>socket.emit("join",document.getElementById("name").value));
+socket.on("joined",()=>{document.getElementById("joinForm").classList.add("hidden");document.getElementById("controller").classList.remove("hidden");myId=true});
+socket.on("join-error",m=>document.getElementById("error").textContent=m);
+document.getElementById("micBtn")?.addEventListener("click",async()=>{
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});audioCtx=new (window.AudioContext||window.webkitAudioContext)();analyser=audioCtx.createAnalyser();analyser.fftSize=1024;audioCtx.createMediaStreamSource(stream).connect(analyser);
+  document.getElementById("micBtn").textContent="🎤 МИКРОФОН ВКЛЮЧЁН";
+  const data=new Uint8Array(analyser.fftSize);let last=0;
+  function tick(t){analyser.getByteTimeDomainData(data);let sum=0;for(let i=0;i<data.length;i++){let v=(data[i]-128)/128;sum+=v*v}let rms=Math.sqrt(sum/data.length);let level=Math.max(0,Math.min(1,(rms-.012)*7));document.getElementById("soundLevel").style.width=(level*100)+"%";if(t-last>90){socket.emit("noise",level);last=t}raf=requestAnimationFrame(tick)}tick(0);
+ }catch(e){document.getElementById("error").textContent="Не удалось включить микрофон. Проверь разрешение браузера и HTTPS."}
+});
+socket.on("disconnect",()=>{if(joining)document.getElementById("error").textContent="Связь потеряна. Перезагрузи страницу."});
+if(!joining){
+ const url=location.origin+"/?join=1";document.getElementById("joinUrl").textContent=url;
+ const qr=document.getElementById("qr");qr.innerHTML="";const img=document.createElement("img");img.alt="QR-код для подключения";img.width=160;img.height=160;img.src="/qr?text="+encodeURIComponent(url);img.onerror=()=>{qr.innerHTML='<span style="color:#111;font-size:12px;text-align:center">Не удалось создать QR-код.<br>Открой ссылку вручную:<br>'+esc(url)+'</span>'};qr.appendChild(img);
+}
+</script>
+</body></html>
